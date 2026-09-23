@@ -6,7 +6,7 @@ def display_ascii(gen: MazeGenerator, show_solution: bool, wall_color: str, patt
     """Renders the maze using continuous box-drawing walls and solid colour blocks."""
     colors = {"RESET": "\033[0m", "RED": "\033[31m", "GREEN": "\033[32m", "BLUE": "\033[34m", "YELLOW": "\033[33m"}
     colors_bg = {"RESET": "\033[0m", "RED": "\033[41m", "GREEN": "\033[42m", "BLUE": "\033[44m", "YELLOW": "\033[43m"}
-    c = "\033[1m" + colors.get(wall_color.upper(), colors["RESET"])
+    c = colors.get(wall_color.upper(), colors["RESET"])
     res = colors["RESET"]
     pc_bg = colors_bg.get(pattern_color.upper(), colors_bg["YELLOW"])
     path_bg = colors_bg["GREEN"]
@@ -91,9 +91,9 @@ def display_ascii(gen: MazeGenerator, show_solution: bool, wall_color: str, patt
                 char = " "
                 bg = ""
                 if (x, y) == gen.entry:
-                    char = "S"
+                    bg = colors_bg["BLUE"]
                 elif (x, y) == gen.exit:
-                    char = "E"
+                    bg = colors_bg["RED"]
                 elif (x, y) in gen.reserved_cells:
                     bg = pc_bg
                 elif (x, y) in path_cells:
