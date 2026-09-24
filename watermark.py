@@ -16,10 +16,21 @@ def build_forty_two_pattern(
 ) -> Set[Tuple[int, int]]:
     """Computes the "42" watermark's cell coordinates, centered in the grid.
 
+    The pattern is built from a fixed list of (dx, dy) offsets tracing a
+    "4" shape followed by a "2" shape, with a one-column gap between them.
+    Any offset that would land on the entry or exit cell is skipped, so
+    the watermark never swallows the maze's start or end point.
+
+    Args:
+        width: Maze width in cells.
+        height: Maze height in cells.
+        entry: (x, y) coordinates of the maze entry, excluded from the pattern.
+        exit_node: (x, y) coordinates of the maze exit, excluded from the pattern.
+
     Returns:
-        reserved_cells: the set of (x, y) coordinates to pass into
-            MazeGenerator(reserved_cells=...).
-        digit_map: (x, y) -> "4" or "2", for display purposes only.
+        The set of (x, y) coordinates to pass into
+        MazeGenerator(reserved_cells=...). Empty if the grid is too small
+        to fit the pattern (a warning is printed to the console in that case).
     """
     pattern_width = 7
     pattern_height = 5
@@ -32,19 +43,19 @@ def build_forty_two_pattern(
     start_y = (height - pattern_height) // 2
 
     offsets_42 = [
-        ("4", 0, 0), ("4", 0, 1), ("4", 0, 2),
-        ("4", 1, 2),
-        ("4", 2, 2), ("4", 2, 3), ("4", 2, 4),
-        ("2", 4, 0), ("2", 5, 0), ("2", 6, 0),
-        ("2", 6, 1), ("2", 6, 2),
-        ("2", 5, 2),
-        ("2", 4, 2), ("2", 4, 3), ("2", 4, 4),
-        ("2", 5, 4), ("2", 6, 4),
+        (0, 0), (0, 1), (0, 2),
+        (1, 2),
+        (2, 2), (2, 3), (2, 4),
+        (4, 0), (5, 0), (6, 0),
+        (6, 1), (6, 2),
+        (5, 2),
+        (4, 2), (4, 3), (4, 4),
+        (5, 4), (6, 4),
     ]
 
     reserved_cells: Set[Tuple[int, int]] = set()
 
-    for _, dx, dy in offsets_42:
+    for dx, dy in offsets_42:
         fx, fy = start_x + dx, start_y + dy
         if 0 <= fx < width and 0 <= fy < height:
             if (fx, fy) != entry and (fx, fy) != exit_node:
