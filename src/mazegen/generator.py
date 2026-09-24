@@ -3,7 +3,17 @@ from typing import Dict, List, Tuple, Set, Optional
 
 
 class MazeGenerator:
-    """ Generates perfect mazes or Pac-Man style boards with seed reproducibility."""
+    """Generates perfect mazes or Pac-Man style boards with seed reproducibility.
+ 
+    A "perfect" maze has exactly one path between any two cells (no loops).
+    A "Pac-Man" style maze is fully connected, has open corners/center, and
+    contains at least two independent routes (loops) with few dead ends.
+ 
+    Optionally, a set of `reserved_cells` can be supplied: cells the
+    generator will never open a path through, useful for embedding a fixed
+    shape or obstacle into the maze. This class has no knowledge of what
+    shape those cells form.
+    """
 
     def __init__(
         self,
@@ -14,6 +24,23 @@ class MazeGenerator:
         seed: Optional[int] = None,
         reserved_cells: Optional[Set[Tuple[int, int]]] = None,
     ) -> None:
+        """Initializes an empty (fully-walled) maze grid.
+ 
+        Args:
+            width: Number of cells wide. Must be at least 3.
+            height: Number of cells tall. Must be at least 3.
+            entry: (x, y) coordinates of the entry cell.
+            exit_node: (x, y) coordinates of the exit cell. Must differ from entry.
+            seed: Optional integer seed for reproducible generation. If None,
+                generation is non-deterministic.
+            reserved_cells: Optional set of (x, y) coordinates the generator
+                must never open a path through. Entry and exit are always
+                excluded from this set, even if passed in.
+ 
+        Raises:
+            ValueError: If width/height are too small, entry/exit are out of
+                bounds, or entry equals exit.
+        """
         if width < 3 or height < 3:
             raise ValueError("Maze dimensions must be at least 3x3.")
         if not (0 <= entry[0] < width and 0 <= entry[1] < height):
@@ -38,6 +65,17 @@ class MazeGenerator:
             [15 for _ in range(width)] for _ in range(height)]
 
     def generate(self, perfect: bool = True) -> None:
+        """Builds (or rebuilds) the maze from scratch.
+ 
+        Resets the grid to fully-walled, reseeds the random module if a
+        seed was provided, then runs either the perfect-maze or Pac-Man-style
+        generation algorithm.
+ 
+        Args:
+            perfect: If True, generates a perfect maze (single path, no
+                loops). If False, generates a Pac-Man-style board (looped,
+                open corners/center, minimized dead ends).
+        """
         if self.seed is not None:
             random.seed(self.seed)
 
@@ -49,16 +87,27 @@ class MazeGenerator:
             self._generate_pacman()
 
     def _generate_perfect(self) -> None:
-        """ Generates a perfect maze using Randomized Kruskal's algorithm."""
+        """Generates a perfect maze using Randomized Kruskal's algorithm.
+ 
+        Every wall between adjacent cells is treated as a candidate edge.
+        Edges are shuffled and processed one at a time, using a union-find
+        (disjoint-set) structure to track connectivity: a wall is only
+        removed if the two cells it separates are not already connected.
+        The result is a spanning tree of the grid: exactly one path between
+        any two cells, no loops. Cells in `reserved_cells` are never
+        connected to their neighbors.
+        """
         parent: Dict[Tuple[int, int], Tuple[int, int]] = {}
 
         def find(grid_node: Tuple[int, int]) -> Tuple[int, int]:
+            """Finds the root of grid_node's set, with path compression."""
             if parent[grid_node] == grid_node:
                 return grid_node
             parent[grid_node] = find(parent[grid_node])
             return parent[grid_node]
 
         def union(node1: Tuple[int, int], node2: Tuple[int, int]) -> None:
+            """Merges the sets containing node1 and node2."""
             root1 = find(node1)
             root2 = find(node2)
             parent[root1] = root2
@@ -83,7 +132,14 @@ class MazeGenerator:
                 self._break_wall(n1[0], n1[1], direction)
 
     def _generate_pacman(self) -> None:
-        """Generates a fully connected Pac-Man loop board without dead ends."""
+        """Generates a fully connected Pac-Man-style maze.
+ 
+        Starts from a perfect maze (guaranteeing full connectivity), forces
+        the four corners and the center cell open, adds a batch of random
+        extra loops (rejecting any that would create a corridor wider than
+        2 cells), then runs a dead-end reduction pass so dead ends stay
+        rare rather than eliminated entirely.
+        """
         self._generate_perfect()
 
         corners = [
@@ -124,6 +180,16 @@ class MazeGenerator:
         self._reduce_dead_ends()
 
     def _break_wall(self, x: int, y: int, direction: str) -> None:
+        """Removes the wall between cell (x, y) and its neighbor in `direction`.
+ 
+        Clears the matching bit on both sides of the shared wall (e.g.
+        breaking North on this cell also clears South on the neighbor).
+ 
+        Args:
+            x: Column of the cell.
+            y: Row of the cell.
+            direction: One of "N", "E", "S", "W".
+        """
         nx, ny = self._get_neighbor(x, y, direction)
         if direction == "N":
             self.grid[y][x] &= ~1
@@ -139,6 +205,17 @@ class MazeGenerator:
             self.grid[ny][nx] &= ~2
 
     def _restore_wall(self, x: int, y: int, direction: str) -> None:
+        """Re-adds the wall between cell (x, y) and its neighbor in `direction`.
+ 
+        The inverse of `_break_wall`: sets the matching bit on both sides
+        of the shared wall instead of clearing it. Used to undo a candidate
+        wall break that turned out to violate a maze-validity rule.
+ 
+        Args:
+            x: Column of the cell.
+            y: Row of the cell.
+            direction: One of "N", "E", "S", "W".
+        """
         nx, ny = self._get_neighbor(x, y, direction)
         if direction == "N":
             self.grid[y][x] |= 1
@@ -154,6 +231,16 @@ class MazeGenerator:
             self.grid[ny][nx] |= 2
 
     def _has_wall(self, x: int, y: int, direction: str) -> bool:
+        """Checks whether cell (x, y) has a wall in `direction`.
+ 
+        Args:
+            x: Column of the cell.
+            y: Row of the cell.
+            direction: One of "N", "E", "S", "W".
+ 
+        Returns:
+            True if that wall is present (closed), False if open.
+        """
         if direction == "N":
             return bool(self.grid[y][x] & 1)
         if direction == "E":
@@ -165,6 +252,19 @@ class MazeGenerator:
         return False
 
     def _get_neighbor(self, x: int, y: int, direction: str) -> Tuple[int, int]:
+        """Returns the (x, y) coordinates one step from (x, y) in `direction`.
+ 
+        Does not check grid bounds; callers are responsible for validating
+        the result before indexing into `grid`.
+ 
+        Args:
+            x: Column of the starting cell.
+            y: Row of the starting cell.
+            direction: One of "N", "E", "S", "W".
+ 
+        Returns:
+            The neighboring (x, y) coordinate pair.
+        """
         if direction == "N":
             return x, y - 1
         if direction == "E":
@@ -176,6 +276,19 @@ class MazeGenerator:
         return x, y
 
     def _creates_large_opening(self, x: int, y: int) -> bool:
+        """Checks if breaking a wall touching (x, y) forms a 3x3+ open area.
+ 
+        Scans every possible 3x3 window that could contain (x, y) and
+        checks each with `_is_block_fully_open`. Used to reject random wall
+        breaks that would violate the "no corridor wider than 2 cells" rule.
+ 
+        Args:
+            x: Column of the cell just modified.
+            y: Row of the cell just modified.
+ 
+        Returns:
+            True if any 3x3 window containing (x, y) is fully open.
+        """
         for top in range(y - 2, y + 1):
             for left in range(x - 2, x + 1):
                 if not (0 <= top and top + 2 < self.height and 0 <= left and left + 2 < self.width):
@@ -185,6 +298,15 @@ class MazeGenerator:
         return False
 
     def _is_block_fully_open(self, left: int, top: int) -> bool:
+        """Checks whether the 3x3 block starting at (left, top) has no internal walls.
+ 
+        Args:
+            left: Column of the block's top-left cell.
+            top: Row of the block's top-left cell.
+ 
+        Returns:
+            True if every wall strictly inside the 3x3 block is open.
+        """
         for by in range(top, top + 3):
             for bx in range(left, left + 3):
                 if bx < left + 2 and self._has_wall(bx, by, "E"):
@@ -194,6 +316,11 @@ class MazeGenerator:
         return True
 
     def _find_dead_ends(self) -> List[Tuple[int, int]]:
+        """Finds every non-reserved cell with exactly one open direction.
+ 
+        Returns:
+            A list of (x, y) coordinates for each dead-end cell.
+        """
         dead_ends = []
         for y in range(self.height):
             for x in range(self.width):
@@ -206,6 +333,17 @@ class MazeGenerator:
         return dead_ends
 
     def _reduce_dead_ends(self, max_passes: int = 3) -> None:
+        """Gives most dead-end cells a second exit, without widening corridors.
+ 
+        For each dead end found, tries each of its closed walls in turn,
+        breaking the first one that doesn't create a 3x3+ open area. Runs
+        multiple passes since a wall rejected in one pass may become
+        viable once other nearby dead ends have been resolved. Does not
+        guarantee zero dead ends remain, only that they become rare.
+ 
+        Args:
+            max_passes: Maximum number of full sweeps over all dead ends.
+        """
         for _ in range(max_passes):
             dead_ends = self._find_dead_ends()
             if not dead_ends:
@@ -226,7 +364,16 @@ class MazeGenerator:
                     break
 
     def solve(self) -> List[str]:
-        """Calculates shortest path from entry to exit via BFS."""
+        """Finds the shortest path from entry to exit using breadth-first search.
+ 
+        BFS explores the maze level by level, so the first time it reaches
+        `self.exit`, that path is guaranteed to be shortest by move count.
+        Reserved cells are never entered.
+ 
+        Returns:
+            A list of moves ("N", "E", "S", "W") from entry to exit, in
+            order. Empty if no path exists.
+        """
         queue: List[Tuple[Tuple[int, int], List[str]]] = [(self.entry, [])]
         visited_nodes: Set[Tuple[int, int]] = {self.entry}
 
