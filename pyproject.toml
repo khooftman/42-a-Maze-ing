@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mazegen"
 version = "1.0.0"
-authors = [{ name = "khooftma", email = "khooftma@student.42porto.com" }]
+authors = [{ name = "khooftma", email = "khooftma@student.42porto.com" }, { name = "jpolania", email = "jpolania@student.42porto.com" }]
 description = "A reusable maze generation engine for perfect and Pac-Man styles"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -21,3 +21,5 @@ where = ["src"]
  
 [tool.mypy]
 exclude = "venv/"
+explicit_package_bases = true
+mypy_path = "src"

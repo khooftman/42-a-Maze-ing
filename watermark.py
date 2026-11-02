@@ -25,7 +25,8 @@ def build_forty_two_pattern(
         width: Maze width in cells.
         height: Maze height in cells.
         entry: (x, y) coordinates of the maze entry, excluded from the pattern.
-        exit_node: (x, y) coordinates of the maze exit, excluded from the pattern.
+        exit_node: (x, y) coordinates of the maze exit,
+        excluded from the pattern.
 
     Returns:
         The set of (x, y) coordinates to pass into

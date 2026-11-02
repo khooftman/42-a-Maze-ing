@@ -4,11 +4,15 @@ Kept separate from a_maze_ing.py (the entry point) and from the mazegen
 package (the reusable generation engine): this module is purely
 presentation-layer, specific to this project's terminal/ANSI rendering.
 """
-import os
-from src.mazegen.generator import MazeGenerator
+from mazegen.generator import MazeGenerator
 
 
-def display_ascii(gen: MazeGenerator, show_solution: bool, wall_color: str, pattern_color: str = "YELLOW") -> None:
+def display_ascii(
+        gen: MazeGenerator,
+        show_solution: bool,
+        wall_color: str,
+        pattern_color: str = "YELLOW",
+) -> None:
     """Renders one frame of the maze to the terminal.
 
     Draws continuous box-drawing walls by resolving, at each grid intersection,
@@ -26,8 +30,20 @@ def display_ascii(gen: MazeGenerator, show_solution: bool, wall_color: str, patt
         pattern_color: Colour for the reserved-cell pattern, same accepted
             values as wall_color. Defaults to "YELLOW".
     """
-    colors = {"RESET": "\033[0m", "RED": "\033[31m", "GREEN": "\033[32m", "BLUE": "\033[34m", "YELLOW": "\033[33m"}
-    colors_bg = {"RESET": "\033[0m", "RED": "\033[41m", "GREEN": "\033[42m", "BLUE": "\033[44m", "YELLOW": "\033[43m"}
+    colors = {
+        "RESET": "\033[0m",
+        "RED": "\033[31m",
+        "GREEN": "\033[32m",
+        "BLUE": "\033[34m",
+        "YELLOW": "\033[33m",
+    }
+    colors_bg = {
+        "RESET": "\033[0m",
+        "RED": "\033[41m",
+        "GREEN": "\033[42m",
+        "BLUE": "\033[44m",
+        "YELLOW": "\033[43m",
+    }
     c = colors.get(wall_color.upper(), colors["RESET"])
     res = colors["RESET"]
     pc_bg = colors_bg.get(pattern_color.upper(), colors_bg["YELLOW"])
@@ -54,7 +70,9 @@ def display_ascii(gen: MazeGenerator, show_solution: bool, wall_color: str, patt
     width, height = gen.width, gen.height
 
     def horiz_wall(x: int, y: int) -> bool:
-        """Checks whether a horizontal wall segment exists at column x, row-boundary y."""
+        """Checks whether a horizontal wall segment exists
+        at column x, row-boundary y.
+        """
         if y == 0:
             return bool(gen.grid[0][x] & 1)
         if y == height:
@@ -62,7 +80,9 @@ def display_ascii(gen: MazeGenerator, show_solution: bool, wall_color: str, patt
         return bool(gen.grid[y][x] & 1)
 
     def vert_wall(x: int, y: int) -> bool:
-        """Checks whether a vertical wall segment exists at column-boundary x, row y."""
+        """Checks whether a vertical wall segment exists
+        at column-boundary x, row y.
+        """
         if x == 0:
             return bool(gen.grid[y][0] & 8)
         if x == width:
@@ -70,27 +90,46 @@ def display_ascii(gen: MazeGenerator, show_solution: bool, wall_color: str, patt
         return bool(gen.grid[y][x] & 8)
 
     def is_horiz_path_edge(x: int, y: int) -> bool:
-        """Checks whether the solution path crosses this horizontal wall gap."""
-        return 0 < y < height and not horiz_wall(x, y) and frozenset([(x, y - 1), (x, y)]) in path_edges
+        """Checks whether the solution path crosses
+        this horizontal wall gap.
+        """
+        return (
+            0 < y < height
+            and not horiz_wall(x, y)
+            and frozenset([(x, y - 1), (x, y)]) in path_edges
+        )
 
     def is_vert_path_edge(x: int, y: int) -> bool:
         """Checks whether the solution path crosses this vertical wall gap."""
-        return not vert_wall(x, y) and frozenset([(x - 1, y), (x, y)]) in path_edges
+        return (
+            not vert_wall(x, y)
+            and frozenset([(x - 1, y), (x, y)])
+            in path_edges
+        )
 
     junction = {
         (False, False, False, False): " ",
-        (True, False, False, False): "\u2575", (False, True, False, False): "\u2576",
-        (False, False, True, False): "\u2577", (False, False, False, True): "\u2574",
-        (True, True, False, False): "\u2514", (True, False, True, False): "\u2502",
-        (True, False, False, True): "\u2518", (False, True, True, False): "\u250c",
-        (False, True, False, True): "\u2500", (False, False, True, True): "\u2510",
-        (True, True, True, False): "\u251c", (True, True, False, True): "\u2534",
-        (True, False, True, True): "\u2524", (False, True, True, True): "\u252c",
+        (True, False, False, False): "\u2575",
+        (False, True, False, False): "\u2576",
+        (False, False, True, False): "\u2577",
+        (False, False, False, True): "\u2574",
+        (True, True, False, False): "\u2514",
+        (True, False, True, False): "\u2502",
+        (True, False, False, True): "\u2518",
+        (False, True, True, False): "\u250c",
+        (False, True, False, True): "\u2500",
+        (False, False, True, True): "\u2510",
+        (True, True, True, False): "\u251c",
+        (True, True, False, True): "\u2534",
+        (True, False, True, True): "\u2524",
+        (False, True, True, True): "\u252c",
         (True, True, True, True): "\u253c",
     }
 
     def junction_char(ix: int, iy: int) -> str:
-        """Picks the correct box-drawing character for the grid point (ix, iy)."""
+        """Picks the correct box-drawing character for the grid
+        point (ix, iy).
+        """
         n = iy > 0 and vert_wall(ix, iy - 1)
         s = iy < height and vert_wall(ix, iy)
         w = ix > 0 and horiz_wall(ix - 1, iy)
@@ -104,7 +143,10 @@ def display_ascii(gen: MazeGenerator, show_solution: bool, wall_color: str, patt
             if is_horiz_path_edge(x, y):
                 line += f"{path_bg}   {res}"
             else:
-                line += f"{c}\u2500\u2500\u2500{res}" if horiz_wall(x, y) else "   "
+                line += (
+                    f"{c}\u2500\u2500\u2500{res}" if horiz_wall(x, y)
+                    else "   "
+                )
         line += f"{c}{junction_char(width, y)}{res}"
         print(line)
 
@@ -136,11 +178,11 @@ def display_ascii(gen: MazeGenerator, show_solution: bool, wall_color: str, patt
 
 def interactive_loop(gen: MazeGenerator, perfect: bool) -> None:
     """Runs the turn-based interactive display loop until the user quits.
- 
+
     Each iteration clears the screen, renders the current maze, prints the
     menu, and waits for a keypress. Options let the user regenerate the
     maze, toggle the solution path, and cycle the wall/pattern colours.
- 
+
     Args:
         gen: The maze to display and interact with.
         perfect: Whether regeneration should build a perfect maze (True)
@@ -152,7 +194,7 @@ def interactive_loop(gen: MazeGenerator, perfect: bool) -> None:
     pattern_color = "YELLOW"
 
     while True:
-        os.system("clear" if os.name == "posix" else "cls")
+        print("\033[2J\033[3J\033[H", end="")
         display_ascii(gen, show_sol, color, pattern_color)
         print("\n=== A-Maze-ing ===")
         print("1. Regenerate maze")
@@ -171,6 +213,16 @@ def interactive_loop(gen: MazeGenerator, perfect: bool) -> None:
         elif choice == '2':
             show_sol = not show_sol
         elif choice == '3':
-            color = "RED" if color == "BLUE" else "GREEN" if color == "RED" else "BLUE"
+            if color == "BLUE":
+                color = "RED"
+            elif color == "RED":
+                color = "GREEN"
+            else:
+                color = "BLUE"
         elif choice == '4':
-            pattern_color = "RED" if pattern_color == "YELLOW" else "GREEN" if pattern_color == "RED" else "YELLOW"
+            if pattern_color == "YELLOW":
+                pattern_color = "RED"
+            elif pattern_color == "RED":
+                pattern_color = "GREEN"
+            else:
+                pattern_color = "YELLOW"

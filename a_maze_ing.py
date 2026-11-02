@@ -4,49 +4,47 @@ writes the hex-encoded maze file, then hands off to the interactive
 terminal display.
 """
 import sys
-import os
 from typing import Dict, Any, List
-from src.mazegen.generator import MazeGenerator
+from mazegen.generator import MazeGenerator
 from display import interactive_loop
 from watermark import build_forty_two_pattern
 
 
 def parse_config(filepath: str) -> Dict[str, Any]:
     """Reads and validates a maze configuration file.
- 
+
     Expects one KEY=VALUE pair per line. Blank lines and lines starting
     with '#' are ignored. Requires WIDTH, HEIGHT, ENTRY, EXIT, OUTPUT_FILE,
     and PERFECT; SEED is optional.
- 
+
     Args:
         filepath: Path to the configuration file.
- 
+
     Returns:
         A dict with keys: "width" (int), "height" (int), "entry"
         (Tuple[int, int]), "exit" (Tuple[int, int]), "output_file" (str),
         "perfect" (bool), and "seed" (Optional[int]).
- 
+
     Raises:
         FileNotFoundError: If filepath does not exist.
         ValueError: If a line is missing '=', or a value can't be parsed
             into its expected type (e.g. WIDTH isn't an integer).
         KeyError: If a mandatory key is missing from the file.
     """
-    if not os.path.exists(filepath):
-        raise FileNotFoundError(f"Configuration file '{filepath}' not found.")
-
     config: Dict[str, Any] = {}
-    with open(filepath, "r", encoding="utf-8") as file:
-        for line_num, line in enumerate(file, 1):
-            clean_line = line.strip()
-            if not clean_line or clean_line.startswith("#"):
-                continue
-            if "=" not in clean_line:
-                raise ValueError(
-                    f"Syntax error on line {line_num}: missing '='.")
-
-            key, value = clean_line.split("=", 1)
-            config[key.strip()] = value.strip()
+    try:
+        with open(filepath, "r", encoding="utf-8") as file:
+            for line_num, line in enumerate(file, 1):
+                clean_line = line.strip()
+                if not clean_line or clean_line.startswith("#"):
+                    continue
+                if "=" not in clean_line:
+                    raise ValueError(
+                        f"Syntax error on line {line_num}: missing '='.")
+                key, value = clean_line.split("=", 1)
+                config[key.strip()] = value.strip()
+    except FileNotFoundError:
+        raise FileNotFoundError(f"Configuration file '{filepath}' not found.")
 
     reqs = ["WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT"]
     for req in reqs:
@@ -72,14 +70,18 @@ def parse_config(filepath: str) -> Dict[str, Any]:
     }
 
 
-def write_hex_output(gen: MazeGenerator, filepath: str, solution: List[str]) -> None:
+def write_hex_output(
+        gen: MazeGenerator,
+        filepath: str,
+        solution: List[str],
+) -> None:
     """Writes the maze to a file in the subject's hex-encoded format.
- 
+
     Each row of the grid is written as one line of hex digits (one digit
     per cell, encoding which of its 4 walls are closed). After a blank
     line: the entry coordinates, the exit coordinates, and the solution
     path as a string of N/E/S/W moves, each on its own line.
- 
+
     Args:
         gen: The generated (and solved) maze to write out.
         filepath: Destination file path.
@@ -92,13 +94,14 @@ def write_hex_output(gen: MazeGenerator, filepath: str, solution: List[str]) -> 
             file.write(f"{row_str}\n")
         file.write("\n")
         file.write(f"{gen.entry[0]},{gen.entry[1]}\n")
-        file.write(f"{gen.exit[0]},{gen.exit[1]}\n")
+        ex_x, ex_y = gen.exit
+        file.write(f"{ex_x},{ex_y}\n")
         file.write(f"{''.join(solution)}\n")
 
 
 def main() -> None:
     """Parses config, generates the maze, writes output, and starts the UI.
- 
+
     Expects exactly one command-line argument: the path to a config file.
     Any error during parsing, generation, or output writing is caught and
     reported with a clear message rather than crashing with a traceback.
@@ -109,9 +112,20 @@ def main() -> None:
 
     try:
         cfg = parse_config(sys.argv[1])
-        reserved = build_forty_two_pattern(cfg["width"], cfg["height"], cfg["entry"], cfg["exit"])
+        reserved = build_forty_two_pattern(
+            cfg["width"],
+            cfg["height"],
+            cfg["entry"],
+            cfg["exit"],
+        )
         generator = MazeGenerator(
-            cfg["width"], cfg["height"], cfg["entry"], cfg["exit"], cfg["seed"], reserved_cells=reserved)
+            cfg["width"],
+            cfg["height"],
+            cfg["entry"],
+            cfg["exit"],
+            cfg["seed"],
+            reserved_cells=reserved,
+        )
         generator.generate(cfg["perfect"])
 
         sol = generator.solve()
