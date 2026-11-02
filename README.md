@@ -1,86 +1,192 @@
-# A-Maze-ing - Maze Generator
-
 *This project has been created as part of the 42 curriculum by khooftma, jpolania.*
 
+# A-Maze-ing - Maze Generator
+
 ## Description
-A-Maze-ing is a flexible, extensible Python-based maze generation and visualization application. The project features a customizable generation engine capable of creating both standard "perfect" mazes (with a single unique path from entrance to exit using spanning tree algorithms) and fully-connected, braided boards tailored for Pac-Man-style arcade games. It includes a custom "42" watermark embedding mechanism and an interactive, color-customizable ANSI terminal user interface.
+
+A-Maze-ing is a Python maze generator with an interactive terminal display. It reads a configuration file, generates a maze, writes it to a file using a hexadecimal wall encoding, and displays it with the entry, the exit and the shortest path.
+
+It supports two modes:
+
+* **`PERFECT=True`**: a perfect maze, with exactly one path between the entry and the exit (no loops).
+* **`PERFECT=False`** (default): a board usable by a Pac-Man-like game. It is fully connected, has open corners and an open centre, offers at least two independent routes, and keeps dead-ends rare.
+
+Both modes embed a visible "42" pattern made of fully closed cells (omitted with an error message if the maze is too small), and never contain open areas larger than 2 cells wide.
+
+The generation logic lives in a standalone, reusable class, `MazeGenerator`, packaged as `mazegen`.
 
 ## Instructions
 
 ### Prerequisites
+
 * Python 3.10 or later
-* `make` utility
+* `make`
 
 ### Installation
-Install all required project dependencies using the provided automated Makefile rule:
+
 ```bash
 make install
 ```
 
+This creates a virtual environment (`venv/`), installs the tools and installs the `mazegen` package in it.
+
 ### Execution
-Run the main program by supplying a valid text configuration file as its single argument:
-```bash
-python3 a_maze_ing.py config.txt
-```
-Alternatively, you can run the interpreter workflow wrapper built directly into the project lifecycle:
+
 ```bash
 make run
 ```
 
-### Development & Maintenance Tasks
-* **Linting:** Validate standard code conformity (`flake8` compliance and strict typing via `mypy`):
-  ```bash
-  make lint
-  ```
-* **Debugging:** Launch the main execution sequence hooked into Python's interactive debugger (`pdb`):
-  ```bash
-  make debug
-  ```
-* **Cleanup:** Purge build targets, operational caches (`__pycache__`), and temporary state files:
-  ```bash
-  make clean
-  ```
+or, with the virtual environment activated (`source venv/bin/activate`):
 
-## Configuration File Format
-The program reads operational settings from a key-value text configuration file containing one `KEY=VALUE` definition per line. Hash symbols (`#`) mark lines as comments, which are gracefully ignored during the configuration parse lifecycle.
-
-The mandatory keys required for structural generation are:
-```ini
-WIDTH=20          # Total number of cells horizontally
-HEIGHT=15         # Total number of cells vertically
-ENTRY=0,0         # (x,y) input starting point bounded within the grid
-EXIT=19,14        # (x,y) final target destination point bounded within the grid
-OUTPUT_FILE=maze.txt # Destination file for hexadecimal wall state encoding
-PERFECT=True      # True triggers perfect maze generation; False provisions a multi-route board
+```bash
+python3 a_maze_ing.py config.txt
 ```
 
-## Reusable Components & Packaging
-The underlying generation infrastructure is built completely decoupled from visual and parsing layers to meet strict architectural reuse standards. 
+### Makefile rules
 
-* **What is reusable:** The core `MazeGenerator` engine class, encapsulated cleanly inside its standalone code logic block. It manages grid graph data structures, maze traversal algorithms, bitwise wall isolation boundaries, and validation properties.
-* **How to use it:** The engine exposes structured API properties (`gen.width`, `gen.grid`) and standard callable processing hooks (`gen.generate()`, `gen.solve()`) which communicate state independently of rendering systems.
-* **Distribution Package:** Ready-to-install distributions (`.whl` / `.tar.gz`) are built dynamically from core source specifications using Python package wrappers. The generation workspace exposes an independent file artifact structural blueprint named `mazegen-*` placed explicitly at the workspace root alongside a designated `LICENSE.md` allowing seamless cross-project installation via `pip`.
+| Rule | Description |
+|------|-------------|
+| `make install` | Create the virtual environment and install dependencies |
+| `make run` | Run the program with `config.txt` |
+| `make debug` | Run the program under `pdb` |
+| `make lint` | Run `flake8 .` and `mypy` with the flags required by the subject |
+| `make lint-strict` | Run `flake8 .` and `mypy` with the strict flags, optional rule suggested by the subject |
+| `make build` | Build the `mazegen` package and copy the `.whl` to the repository root |
+| `make clean` | Remove caches and temporary files |
 
-## Technical Choices & Algorithms
-* **Algorithm Choice:** Randomized Prim's Algorithm / Recursive Backtracking Spanning Tree.
-* **Rationale:** Graph spanning trees match the mathematical rules of perfect mazes natively, avoiding loop defects and isolating exact node coordinates effectively. For non-perfect playable paths, removing explicit wall boundaries upon established spanning structures provides immediate braided configurations without fracturing basic reachability requirements.
+### Interactive controls
+
+After the maze is displayed, the menu offers:
+
+1. Regenerate maze
+2. Show/Hide the shortest path
+3. Rotate the wall colours
+4. Change '42' colour
+5. Quit
+
+## Configuration file format
+
+The configuration file contains one `KEY=VALUE` pair per line. Lines starting with `#` are comments and are ignored. Comments must be on their own line. [VERIFY: remove this sentence if your parser also strips inline comments]
+
+| Key | Required | Description | Example |
+|-----|----------|-------------|---------|
+| `WIDTH` | yes | Maze width in cells | `WIDTH=20` |
+| `HEIGHT` | yes | Maze height in cells | `HEIGHT=15` |
+| `ENTRY` | yes | Entry coordinates (x,y) | `ENTRY=0,0` |
+| `EXIT` | yes | Exit coordinates (x,y), different from the entry | `EXIT=19,14` |
+| `OUTPUT_FILE` | yes | Output filename | `OUTPUT_FILE=maze.txt` |
+| `PERFECT` | yes | `True` for a perfect maze, `False` for a multi-route board | `PERFECT=True` |
+| `SEED` | no | Integer seed for reproducible mazes [VERIFY: key name and default] | `SEED=42` |
+
+Example:
+
+```ini
+# Default configuration
+WIDTH=20
+HEIGHT=15
+ENTRY=0,0
+EXIT=19,14
+OUTPUT_FILE=maze.txt
+PERFECT=True
+SEED=42
+```
+
+Invalid configurations (missing file, missing key, bad syntax, non-integer values, coordinates out of bounds, entry equal to exit) produce a clear error message and never a crash.
+
+### Output file format
+
+One hexadecimal digit per cell, one row per line. Each bit says whether a wall is closed: bit 0 = North, bit 1 = East, bit 2 = South, bit 3 = West. After an empty line come three lines: the entry coordinates, the exit coordinates, and the shortest path from entry to exit using `N`, `E`, `S`, `W`.
+
+## Algorithm
+
+* **Algorithm:** Generates a perfect maze using Randomized Kruskal's algorithm.
+* **Why:** [VERIFY: your real reasons, e.g. it produces a spanning tree, which is exactly a perfect maze, and it is simple to seed and to test]
+* **Non-perfect mode:** [VERIFY: explain how you extend the perfect maze: which walls you remove, how you guarantee at least two independent routes, open corners and centre, no 3x3 open areas, and how you remove dead-ends]
+* **Shortest path:** [VERIFY: e.g. breadth-first search from the entry to the exit]
+* **"42" pattern:** [VERIFY: how the fully closed cells are placed and excluded from the generation]
+
+## Reusable code: `mazegen`
+
+The generator is a single class, `MazeGenerator`, in the standalone `mazegen` package (`src/mazegen/`). It does not depend on the display or the configuration parser.
+
+### Installing
+
+A built package (`mazegen-1.0.0-py3-none-any.whl`) is at the root of this repository:
+
+```bash
+pip install ./mazegen-1.0.0-py3-none-any.whl
+```
+
+To rebuild it from the sources, in a virtual environment:
+
+```bash
+make build
+```
+
+### Basic usage
+
+[VERIFY: all names and signatures below must match your code]
+
+```python
+from mazegen import MazeGenerator
+
+gen = MazeGenerator(width=20, height=15, seed=42, perfect=True)
+gen.generate()
+
+grid = gen.grid        # the maze structure
+path = gen.solve()     # shortest path from entry to exit, e.g. ["E", "S", "S"]
+```
+
+### Custom parameters
+
+[VERIFY: list the real constructor parameters, for example:]
+
+* `width`, `height`: size of the maze in cells
+* `seed`: integer seed, the same seed always gives the same maze
+* `perfect`: `True` for a perfect maze, `False` for the multi-route board
+* `entry`, `exit`: coordinates as `(x, y)`
+
+### Accessing the result
+
+[VERIFY: describe the real structure, for example:]
+
+* `gen.grid`: [what it contains, e.g. a 2D list where each cell is a 4-bit integer: N=1, E=2, S=4, W=8]
+* `gen.solve()`: returns the shortest path as a list of `"N"`, `"E"`, `"S"`, `"W"`
+
+The structure returned by the module is not necessarily the same format as the output file.
+
+## Project management
+
+### Roles
+
+* **khooftma:** [VERIFY: your real role, e.g. `MazeGenerator` engine, generation algorithms, wall encoding, packaging]
+* **jpolania:** [VERIFY: your real role, e.g. configuration parser, error handling, terminal display and interactions]
+
+### Planning and how it evolved
+
+* **Anticipated planning:** [VERIFY: what you planned at the start and in which order]
+* **How it evolved:** [VERIFY: what changed and why]
+
+### What worked well and what could be improved
+
+* **Worked well:** [VERIFY]
+* **Could be improved:** [VERIFY]
+
+### Tools used
+
+* `git` for version control
+* `flake8` for style checking and `mypy` for static type checking
+* `build` and `setuptools` for the `mazegen` package
+* [VERIFY: add any other tool you really used, e.g. pytest, a debugger]
 
 ## Resources
-* Graph Theory and Spanning Tree Specifications (Kruskal's & Prim's implementations).
-* PEP 257 Docstring conventions and automated validation architectures.
-* **AI Usage Statement:** Artificial Intelligence was consulted exclusively to explore boilerplate test setups, review isolated algorithms, and assist in designing the bitwise lookup matrix mappings for the multi-directional junction drawing rendering loop.
 
-## Team and Project Management
+* [Maze generation algorithms (Wikipedia)](https://en.wikipedia.org/wiki/Maze_generation_algorithm)
+* [Python Packaging User Guide](https://packaging.python.org/)
+* [PEP 257: Docstring conventions](https://peps.python.org/pep-0257/)
+* [flake8 documentation](https://flake8.pycqa.org/)
+* [mypy documentation](https://mypy.readthedocs.io/)
 
-### Roles & Responsibilities
-* **khooftma:** Core Software Engineer. Responsible for architecting the `MazeGenerator` engine class, implementing graph traversal state machines, handling hexadecimal bitwise boundary representations, and mapping structural routing algorithms.
-* **jpolania:** Systems & Interface Engineer. Responsible for programming the terminal parsing engines, constructing text configuration file error wrappers, managing cross-module data streams, and building the interactive ANSI display rendering loop.
+### Use of AI
 
-### Project Lifecycle Evolution
-* **Anticipated Planning:** The team initially scheduled concurrent modules where parsing and algorithmic generation would evolve completely hand-in-hand.
-* **Actual Evolution:** To maintain decoupling boundaries, the pipeline shifted to prioritize building a rigid `MazeGenerator` abstract framework with dummy cells first. Once the API layers were locked down, the terminal interface and config parser modules were seamlessly integrated on top without breaking working structures.
-
-### Evaluation Reflections
-* **Successes:** The clear division of labor kept modules highly isolated, passing strict automated compilation passes cleanly. 
-* **Improvements:** Earlier integration syncs between parsing types and generator object types could have reduced initial pipeline type mismatches under `mypy`.
-* **Tools Utilized:** `git` for distributed source versioning control, `flake8` for clean syntax linting, and `mypy` for static type checking boundaries.
+[VERIFY: keep this section truthful and specific. Say for which tasks and which parts of the project AI was used, and that you reviewed and understood everything. Example: "AI was used to discuss the structure of the Makefile and the packaging, to review error handling ideas, and to explain mypy errors. The generation algorithms and the display were written and tested by the team."]
