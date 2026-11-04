@@ -1,3 +1,4 @@
+maze_analyzer.py
 *.egg-info/
 build/
 dist/
