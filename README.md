@@ -267,8 +267,7 @@ Other attributes: `gen.width`, `gen.height`, `gen.entry`, `gen.exit`,
   * Building the non-perfect board on top of a perfect maze: connectivity is guaranteed from the start.
   * Our checks on 40 seeds per size (10x10, 20x15, 30x30) found a coherent wall encoding, a connected maze, no 3x3 open block and a reproducible result for a given seed, in both modes.
 * **Could be improved:**
-  * The centre is not opened in the non-perfect mode when the "42" pattern covers it (e.g. 20x15), and the board can contain about two dead-ends; a stricter pass would remove them (bonus: a board with no dead-end at all).
-  * At exactly the minimum size for the "42" pattern (7x5), the pattern can cut off some cells from the rest of the maze.
+  * The board can contain about two dead-ends in not-perfect mode; a stricter pass would remove them (bonus: a board with no dead-end at all).
   * The BFS uses a list as queue (`pop(0)`); a `collections.deque` would be faster on very large mazes.
   * The configuration parser does not support trailing comments, and the output file is not rewritten when the maze is regenerated from the menu.
   * No MiniLibX display and no automated unit tests yet.

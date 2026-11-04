@@ -35,13 +35,22 @@ def build_forty_two_pattern(
     """
     pattern_width = 7
     pattern_height = 5
+    margin = 1
 
-    if width < pattern_width or height < pattern_height:
-        print("[WARNING] Grid too small for '42' pattern. Skipped.")
+    if (
+        width < pattern_width + 2 * margin
+        or height < pattern_height + 2 * margin
+    ):
+        print(
+            f"[ERROR] Maze {width}x{height} is too small for the '42' "
+            f"pattern (minimum {pattern_width + 2 * margin}x"
+            f"{pattern_height + 2 * margin}). Pattern omitted."
+        )
         return set()
 
     start_x = (width - pattern_width) // 2
     start_y = (height - pattern_height) // 2
+    center = (width // 2, height // 2)
 
     offsets_42 = [
         (0, 0), (0, 1), (0, 2),
@@ -55,7 +64,8 @@ def build_forty_two_pattern(
     ]
 
     reserved_cells: Set[Tuple[int, int]] = set()
-
+    if center in reserved_cells:
+        reserved_cells.discard(center)
     for dx, dy in offsets_42:
         fx, fy = start_x + dx, start_y + dy
         if 0 <= fx < width and 0 <= fy < height:

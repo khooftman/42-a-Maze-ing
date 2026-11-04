@@ -118,6 +118,12 @@ def main() -> None:
             cfg["entry"],
             cfg["exit"],
         )
+        notice = ""
+        if not reserved:
+            notice = (
+                f"[ERROR] Maze {cfg['width']}x{cfg['height']} is too small "
+                "for the '42' pattern: pattern omitted."
+            )
         generator = MazeGenerator(
             cfg["width"],
             cfg["height"],
@@ -131,7 +137,7 @@ def main() -> None:
         sol = generator.solve()
         write_hex_output(generator, cfg["output_file"], sol)
 
-        interactive_loop(generator, cfg["perfect"])
+        interactive_loop(generator, cfg["perfect"], notice)
 
     except Exception as error:
         print(f"[CRITICAL FAILURE] Graceful Exit Triggered: {error}")

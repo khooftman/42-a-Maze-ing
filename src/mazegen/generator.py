@@ -153,11 +153,15 @@ class MazeGenerator:
         for cx, cy in corners + [center]:
             for d in ["N", "E", "S", "W"]:
                 nx, ny = self._get_neighbor(cx, cy, d)
-                if 0 <= nx < self.width and 0 <= ny < self.height:
-                    if (cx, cy) not in self.reserved_cells and (
-                        nx, ny
-                    ) not in self.reserved_cells:
-                        self._break_wall(cx, cy, d)
+                if not (0 <= nx < self.width and 0 <= ny < self.height):
+                    continue
+                if (
+                    (cx, cy) in self.reserved_cells
+                    or (nx, ny) in self.reserved_cells
+                ):
+                    continue
+                self._break_wall(cx, cy, d)
+        self._close_open_blocks()
 
         extra_breaks = 0
         attempts = 0
@@ -379,6 +383,16 @@ class MazeGenerator:
                         self._restore_wall(x, y, d)
                         continue
                     break
+
+    def _close_open_blocks(self) -> None:
+        """Restores one wall around the middle cell of every
+        fully open 3x3 block, so corner and boarders are never
+        the ones to close"""
+        for top in range(self.height - 2):
+            for left in range(self.width - 2):
+                if self._is_block_fully_open(left, top):
+                    direction = random.choice(["N", "E", "S", "W"])
+                    self._restore_wall(left + 1, top + 1, direction)
 
     def solve(self) -> List[str]:
         """Finds the shortest path from entry to exit using breadth-first

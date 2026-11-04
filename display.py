@@ -176,7 +176,11 @@ def display_ascii(
             print(row)
 
 
-def interactive_loop(gen: MazeGenerator, perfect: bool) -> None:
+def interactive_loop(
+        gen: MazeGenerator,
+        perfect: bool,
+        notice: str = "",
+) -> None:
     """Runs the turn-based interactive display loop until the user quits.
 
     Each iteration clears the screen, renders the current maze, prints the
@@ -200,8 +204,13 @@ def interactive_loop(gen: MazeGenerator, perfect: bool) -> None:
         print("1. Regenerate maze")
         print("2. Show/Hide the shortest path")
         print("3. Rotate the wall colours")
-        print("4. Change '42' colour")
+        if gen.reserved_cells:
+            print("4. Change '42' colour")
+        else:
+            print("4. Change '42' colour (unavailable: no 42 pattern)")
         print("5. Quit")
+        if notice:
+            print(f"\n{notice}")
 
         choice = input("\nChoice? (1-5): ").strip()
         if choice == '5':
