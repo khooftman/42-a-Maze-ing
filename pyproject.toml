@@ -1,25 +1,16 @@
 [build-system]
-requires = ["setuptools>=61.0.0", "wheel"]
+requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
- 
+
 [project]
 name = "mazegen"
 version = "1.0.0"
-authors = [{ name = "khooftma", email = "khooftma@student.42porto.com" }, { name = "jpolania", email = "jpolania@student.42porto.com" }]
-description = "A reusable maze generation engine for perfect and Pac-Man styles"
-readme = "README.md"
+description = "Reusable maze generator with seed support and shortest-path solving"
+readme = "MAZEGEN.md"
 requires-python = ">=3.10"
-classifiers = [
-    "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
-    "Operating System :: OS Independent"
-]
+license = { file = "LICENSE.md" }
+authors = [{ name = "khooftna" }, { name = "jpolania" }]
 dependencies = []
- 
+
 [tool.setuptools.packages.find]
 where = ["src"]
- 
-[tool.mypy]
-exclude = "venv/"
-explicit_package_bases = true
-mypy_path = "src"

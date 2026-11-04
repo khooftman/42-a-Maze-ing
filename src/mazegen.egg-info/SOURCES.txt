@@ -1,4 +1,5 @@
 LICENSE.md
+MAZEGEN.md
 README.md
 pyproject.toml
 src/mazegen/__init__.py
