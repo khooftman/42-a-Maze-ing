@@ -1,8 +1,8 @@
 # Configuration A-Maze-ing
-WIDTH=11
-HEIGHT=11
+WIDTH=3
+HEIGHT=3
 ENTRY=0,0
-EXIT=10,10
+EXIT=2,2
 OUTPUT_FILE=maze.txt
 PERFECT=False
 SEED=42
