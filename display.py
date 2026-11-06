@@ -4,7 +4,7 @@ Kept separate from a_maze_ing.py (the entry point) and from the mazegen
 package (the reusable generation engine): this module is purely
 presentation-layer, specific to this project's terminal/ANSI rendering.
 """
-from mazegen.generator import MazeGenerator
+from src.mazegen.generator import MazeGenerator
 
 
 def display_ascii(

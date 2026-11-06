@@ -5,7 +5,7 @@ terminal display.
 """
 import sys
 from typing import Dict, Any, List
-from mazegen.generator import MazeGenerator
+from src.mazegen.generator import MazeGenerator
 from display import interactive_loop
 from watermark import build_forty_two_pattern
 

@@ -5,31 +5,32 @@ STAMP   = $(VENV)/.installed
 EXCL    = $(VENV),build,dist,.mypy_cache,.pytest_cache,*.egg-info
 MYPY_EX = ^(venv|build|dist)/
 
-.PHONY: install run debug lint lint-strict clean
+DEPENDENCIES = wheel build flake8 mypy
 
-$(VENV):
+#$(STAMP): $(VENV) pyproject.toml
+#	$(PIP) install --upgrade pip setuptools wheel build flake8 mypy pytest
+#	$(PIP) install -e .
+#	touch $(STAMP)
+
+install:
 	python3 -m venv $(VENV)
+	source $(VENV)/bin/activate
+	$(PIP) install $(DEPENDENCIES)
+	$(PYTHON) -m build --wheel
 
-$(STAMP): $(VENV) pyproject.toml
-	$(PIP) install --upgrade pip setuptools wheel build flake8 mypy pytest
-	$(PIP) install -e .
-	touch $(STAMP)
-
-install: $(STAMP)
-
-run: $(STAMP)
+run:
 	$(PYTHON) a_maze_ing.py config.txt
 
-debug: $(STAMP)
+debug:
 	$(PYTHON) -m pdb a_maze_ing.py config.txt
 
-lint: $(STAMP)
+lint:
 	$(VENV)/bin/flake8 . --exclude $(EXCL)
 	$(VENV)/bin/mypy . --exclude '$(MYPY_EX)' --warn-return-any \
 		--warn-unused-ignores --ignore-missing-imports \
 		--disallow-untyped-defs --check-untyped-defs
 
-lint-strict: $(STAMP)
+lint-strict:
 	$(VENV)/bin/flake8 . --exclude $(EXCL)
 	$(VENV)/bin/mypy . --strict --exclude '$(MYPY_EX)'
 
@@ -39,3 +40,5 @@ clean:
 	rm -rf .mypy_cache .pytest_cache
 	find . -type d -name "__pycache__" -exec rm -rf {} +
 	find . -type f -name "*.pyc" -delete
+
+.PHONY: all install run debug lint lint-strict clean

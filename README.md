@@ -179,7 +179,7 @@ Invalid parameters raise a `ValueError` with a clear message.
 
 The structure returned by the module is not necessarily the same format as the output file: `write_hex_output` in `a_maze_ing.py` shows how to convert it (`f"{cell:X}"` per cell).
 
-## Reusable module (mazegen)
+## Documentation of the Reusable module (MAZEGEN.md)
 
 A reusable maze generator. It builds perfect mazes (one path between any
 two cells) or Pac-Man-style boards (fully connected, with loops and very
@@ -268,7 +268,7 @@ Other attributes: `gen.width`, `gen.height`, `gen.entry`, `gen.exit`,
   * Our checks on 40 seeds per size (10x10, 20x15, 30x30) found a coherent wall encoding, a connected maze, no 3x3 open block and a reproducible result for a given seed, in both modes.
 * **Could be improved:**
   * The board can contain about two dead-ends in not-perfect mode; a stricter pass would remove them (bonus: a board with no dead-end at all).
-  * The BFS uses a list as queue (`pop(0)`); a `collections.deque` would be faster on very large mazes.
+  * Entry / Exit can now cover 42 pattern. It could have a warning message.
   * The configuration parser does not support trailing comments, and the output file is not rewritten when the maze is regenerated from the menu.
   * No MiniLibX display and no automated unit tests yet.
 
