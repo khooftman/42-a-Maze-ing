@@ -1,8 +1,3 @@
-"""Entry point for A-Maze-ing.
-Parses a config file, builds a maze (embedding the '42' watermark),
-writes the hex-encoded maze file, then hands off to the interactive
-terminal display.
-"""
 import sys
 from typing import Dict, Any, List
 from src.mazegen.generator import MazeGenerator
@@ -12,10 +7,6 @@ from watermark import build_forty_two_pattern
 
 def parse_config(filepath: str) -> Dict[str, Any]:
     """Reads and validates a maze configuration file.
-
-    Expects one KEY=VALUE pair per line. Blank lines and lines starting
-    with '#' are ignored. Requires WIDTH, HEIGHT, ENTRY, EXIT, OUTPUT_FILE,
-    and PERFECT; SEED is optional.
 
     Args:
         filepath: Path to the configuration file.
@@ -77,11 +68,6 @@ def write_hex_output(
 ) -> None:
     """Writes the maze to a file in the subject's hex-encoded format.
 
-    Each row of the grid is written as one line of hex digits (one digit
-    per cell, encoding which of its 4 walls are closed). After a blank
-    line: the entry coordinates, the exit coordinates, and the solution
-    path as a string of N/E/S/W moves, each on its own line.
-
     Args:
         gen: The generated (and solved) maze to write out.
         filepath: Destination file path.
@@ -100,12 +86,7 @@ def write_hex_output(
 
 
 def main() -> None:
-    """Parses config, generates the maze, writes output, and starts the UI.
-
-    Expects exactly one command-line argument: the path to a config file.
-    Any error during parsing, generation, or output writing is caught and
-    reported with a clear message rather than crashing with a traceback.
-    """
+    """Parses config, generates the maze, writes output, and starts the UI."""
     if len(sys.argv) != 2:
         print("[ERROR] Write: python3 a_maze_ing.py config.txt")
         sys.exit(1)

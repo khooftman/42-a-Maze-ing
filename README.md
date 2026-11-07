@@ -118,6 +118,14 @@ After an empty line come three lines: the entry coordinates, the exit coordinate
 
 * **Algorithm:** Randomized Kruskal's algorithm, using a union-find (disjoint-set) structure.
 * **Why:** a perfect maze is exactly a spanning tree of the grid, and Kruskal builds one directly: every wall is a candidate edge, edges are shuffled, and a wall is removed only if it joins two cells that are not connected yet. This guarantees full connectivity and no loops by construction, with no need for a separate validity check afterwards. It is also simple to seed (`random.seed`) and to test, and it gives a more uniform, less "long corridor" look than a recursive backtracker.
+
+* **How the alternatives compare:**
+
+  1. Recursive backtracker (DFS): long, winding corridors with few branches. It looks nice, but it’s recursion-heavy and handling the 42 means skipping cells during the walk.
+  2. Prim’s: many short branches and dead ends. It’s simple, but the texture is more “bushy”.
+  3. Wilson’s / Aldous-Broder: unbiased (uniformly random spanning trees) but slower and more complex, with little benefit here.
+  4. Eller’s / Hunt-and-kill: efficient or interesting in specific cases, but harder to explain and to adapt to reserved cells.
+
 * **Non-perfect mode (`PERFECT=False`):** the board starts from a perfect maze, which guarantees full connectivity, and is then transformed in four steps:
   1. The four corners and the centre are opened (their walls towards in-bounds, non-reserved neighbours are removed). If the centre cell happens to be part of the "42" pattern (this depends on the grid parity), it stays closed.
   2. About `WIDTH x HEIGHT / 10` extra walls (at least 2) are broken at random to create loops. Each break is tested: if it creates a 3x3 open block, it is undone.

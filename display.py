@@ -1,9 +1,3 @@
-"""Terminal display and interactive control loop for A-Maze-ing.
-
-Kept separate from a_maze_ing.py (the entry point) and from the mazegen
-package (the reusable generation engine): this module is purely
-presentation-layer, specific to this project's terminal/ANSI rendering.
-"""
 from src.mazegen.generator import MazeGenerator
 
 
@@ -14,12 +8,6 @@ def display_ascii(
         pattern_color: str = "YELLOW",
 ) -> None:
     """Renders one frame of the maze to the terminal.
-
-    Draws continuous box-drawing walls by resolving, at each grid intersection,
-    which of the four possible wall "arms" are present and picking the
-    matching Unicode junction character.
-    Entry, exit, the solution path, and the reserved-cell pattern are all
-    rendered as solid colour blocks.
 
     Args:
         gen: The maze to render. Uses gen.grid, gen.entry, gen.exit,
@@ -183,13 +171,9 @@ def interactive_loop(
 ) -> None:
     """Runs the turn-based interactive display loop until the user quits.
 
-    Each iteration clears the screen, renders the current maze, prints the
-    menu, and waits for a keypress. Options let the user regenerate the
-    maze, toggle the solution path, and cycle the wall/pattern colours.
-
     Args:
         gen: The maze to display and interact with.
-        perfect: Whether regeneration should build a perfect maze (True)
+        perfect: If regeneration should build a perfect maze (True)
             or a Pac-Man-style board (False). Passed straight through to
             gen.generate() on each regeneration.
     """

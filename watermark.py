@@ -7,11 +7,6 @@ def build_forty_two_pattern(
 ) -> Set[Tuple[int, int]]:
     """Computes the "42" watermark's cell coordinates, centered in the grid.
 
-    The pattern is built from a fixed list of (dx, dy) offsets tracing a
-    "4" shape followed by a "2" shape, with a one-column gap between them.
-    Any offset that would land on the entry or exit cell is skipped, so
-    the watermark never swallows the maze's start or end point.
-
     Args:
         width: Maze width in cells.
         height: Maze height in cells.
@@ -33,7 +28,6 @@ def build_forty_two_pattern(
 
     start_x = (width - pattern_width) // 2
     start_y = (height - pattern_height) // 2
-    center = (width // 2, height // 2)
 
     offsets_42 = [
         (0, 0), (0, 1), (0, 2),
