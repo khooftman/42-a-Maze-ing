@@ -7,14 +7,14 @@ MYPY_EX = ^(venv|build|dist)/
 
 DEPENDENCIES = wheel build flake8 mypy
 
-#$(STAMP): $(VENV) pyproject.toml
-#	$(PIP) install --upgrade pip setuptools wheel build flake8 mypy pytest
-#	$(PIP) install -e .
-#	touch $(STAMP)
+$(STAMP): $(VENV) pyproject.toml
+	$(PIP) install --upgrade pip setuptools wheel build flake8 mypy pytest
+	$(PIP) install -e .
+	touch $(STAMP)
 
 install:
 	python3 -m venv $(VENV)
-	source $(VENV)/bin/activate
+	. $(VENV)/bin/activate
 	$(PIP) install $(DEPENDENCIES)
 	$(PYTHON) -m build --wheel
 

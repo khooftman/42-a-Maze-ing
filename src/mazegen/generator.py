@@ -3,7 +3,7 @@ from typing import Dict, List, Tuple, Set, Optional
 
 
 class MazeGenerator:
-    """Generates perfect mazes or Pac-Man style boards with seed
+    """Generates perfect mazes or Pac-Man style board with seed
     reproducibility.
 
     A "perfect" maze has exactly one path between any two cells (no loops).
@@ -12,8 +12,7 @@ class MazeGenerator:
 
     Optionally, a set of `reserved_cells` can be supplied: cells the
     generator will never open a path through, useful for embedding a fixed
-    shape or obstacle into the maze. This class has no knowledge of what
-    shape those cells form.
+    shape or obstacle.
     """
 
     def __init__(
@@ -52,6 +51,21 @@ class MazeGenerator:
         if entry == exit_node:
             raise ValueError("Entry and Exit must be distinct cells.")
 
+        reserved = reserved_cells or set()
+        errors: List[str] = []
+        if entry in reserved:
+            errors.append(
+                f"ENTRY {entry} is inside a reserved pattern. "
+                "Try with different coordinates."
+            )
+        if exit_node in reserved:
+            errors.append(
+                f"EXIT {exit_node} is inside a reserved pattern. "
+                "Try with different coordinates."
+            )
+        if errors:
+            raise ValueError("\n".join(errors))
+
         self.width: int = width
         self.height: int = height
         self.entry: Tuple[int, int] = entry
@@ -59,19 +73,13 @@ class MazeGenerator:
         self.seed: Optional[int] = seed
 
         self.reserved_cells: Set[Tuple[int, int]] = set(
-            reserved_cells) if reserved_cells else set()
-        self.reserved_cells.discard(entry)
-        self.reserved_cells.discard(exit_node)
+            reserved) if reserved_cells else set()
 
         self.grid: List[List[int]] = [
             [15 for _ in range(width)] for _ in range(height)]
 
     def generate(self, perfect: bool = True) -> None:
         """Builds (or rebuilds) the maze from scratch.
-
-        Resets the grid to fully-walled, reseeds the random module if a
-        seed was provided, then runs either the perfect-maze or Pac-Man-style
-        generation algorithm.
 
         Args:
             perfect: If True, generates a perfect maze (single path, no
@@ -117,6 +125,9 @@ class MazeGenerator:
         edges: List[Tuple[Tuple[int, int], Tuple[int, int], str]] = []
         for y in range(self.height):
             for x in range(self.width):
+                cell = (x, y)
+                if cell in self.reserved_cells:
+                    continue
                 parent[(x, y)] = (x, y)
                 if x < self.width - 1:
                     edges.append(((x, y), (x + 1, y), "E"))

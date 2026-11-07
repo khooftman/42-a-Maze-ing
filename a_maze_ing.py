@@ -115,14 +115,13 @@ def main() -> None:
         reserved = build_forty_two_pattern(
             cfg["width"],
             cfg["height"],
-            cfg["entry"],
-            cfg["exit"],
         )
         notice = ""
         if not reserved:
             notice = (
-                f"[ERROR] Maze {cfg['width']}x{cfg['height']} is too small "
-                "for the '42' pattern: pattern omitted."
+                f"[ERROR] Maze {cfg['width']}x{cfg['height']} is too small. "
+                "Minimum 9x7 maze size to show 42 pattern. "
+                "Pattern omitted."
             )
         generator = MazeGenerator(
             cfg["width"],
