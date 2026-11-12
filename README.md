@@ -152,7 +152,7 @@ To rebuild it from the sources, in a virtual environment (Python 3.10+):
 make build
 ```
 
-which is equivalent to `pip install build && python3 -m build`; the `.whl` and `.tar.gz` are created in `dist/` and the `.whl` is copied to the root. The package is described in `pyproject.toml` and licensed under the MIT license (`LICENSE.md`), which allows reuse and distribution by later projects.
+which is equivalent to `pip install build && python3 -m build`; the `.whl` and `.tar.gz` are created in `dist/` and the `.whl` is copied to the root. The package is described in `pyproject.toml` and licensed under the GNU General Public License v3.0 (`LICENSE`), which allows reuse and distribution by later projects as long as derivative works are also released under the GPL.
 
 ### Basic usage
 
@@ -287,6 +287,10 @@ Other attributes: `gen.width`, `gen.height`, `gen.entry`, `gen.exit`,
 * `flake8` for style checking and `mypy` for static type checking
 * `build` and `setuptools` for the `mazegen` package
 * `pdb` for debugging (`make debug`)
+
+## License
+
+This project is licensed under the GNU General Public License v3.0 (GPL-3.0-only). See the [LICENSE](LICENSE) file for the full text.
 
 ## Resources
 

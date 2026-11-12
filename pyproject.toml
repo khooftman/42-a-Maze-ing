@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,8 +8,9 @@ version = "1.0.0"
 description = "Reusable maze generator with seed support and shortest-path solving"
 readme = "MAZEGEN.md"
 requires-python = ">=3.10"
-license = { file = "LICENSE.md" }
-authors = [{ name = "khooftna" }, { name = "jpolania" }]
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "khooftma" }, { name = "jpolania" }]
 dependencies = []
 
 [tool.setuptools.packages.find]

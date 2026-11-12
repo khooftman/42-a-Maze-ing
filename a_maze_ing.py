@@ -47,7 +47,14 @@ def parse_config(filepath: str) -> Dict[str, Any]:
         height = int(config["HEIGHT"])
         en_x, en_y = map(int, config["ENTRY"].split(","))
         ex_x, ex_y = map(int, config["EXIT"].split(","))
-        perfect = config["PERFECT"].lower() == "true"
+        if config["PERFECT"]:
+            raw = config["PERFECT"].lower()
+            if raw == "true" or raw == "false":
+                perfect = config["PERFECT"].lower()
+            else:
+                raise ValueError(
+                    f"[ERROR] PERFECT must be True or False, "
+                    f"got '{config['PERFECT']}'")
         seed = int(config["SEED"]) if "SEED" in config else None
     except ValueError as err:
         raise ValueError(
@@ -86,7 +93,8 @@ def write_hex_output(
 
 
 def main() -> None:
-    """Parses config, generates the maze, writes output, and starts the UI."""
+    """Parses config, generates the maze, writes output, and starts the UI.
+    """
     if len(sys.argv) != 2:
         print("[ERROR] Write: python3 a_maze_ing.py config.txt")
         sys.exit(1)
