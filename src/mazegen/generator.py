@@ -83,7 +83,7 @@ class MazeGenerator:
 
         self.grid = [[15 for _ in range(self.width)]
                      for _ in range(self.height)]
-        if perfect:
+        if perfect == "true":
             self._generate_perfect()
         else:
             self._generate_pacman()
