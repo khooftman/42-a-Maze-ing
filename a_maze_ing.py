@@ -44,7 +44,11 @@ def parse_config(filepath: str) -> Dict[str, Any]:
 
     try:
         width = int(config["WIDTH"])
+        if width > 30:
+            raise ValueError(f"Width limit is 30, got {width}")
         height = int(config["HEIGHT"])
+        if height > 30:
+            raise ValueError(f"Height limit is 30, got {height}")
         en_x, en_y = map(int, config["ENTRY"].split(","))
         ex_x, ex_y = map(int, config["EXIT"].split(","))
         if config["PERFECT"]:

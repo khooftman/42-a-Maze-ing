@@ -276,9 +276,8 @@ Other attributes: `gen.width`, `gen.height`, `gen.entry`, `gen.exit`,
   * Our checks on 40 seeds per size (10x10, 20x15, 30x30) found a coherent wall encoding, a connected maze, no 3x3 open block and a reproducible result for a given seed, in both modes.
 * **Could be improved:**
   * The board can contain about two dead-ends in not-perfect mode; a stricter pass would remove them (bonus: a board with no dead-end at all).
-  * Entry / Exit can now cover 42 pattern. It could have a warning message.
-  * The configuration parser does not support trailing comments, and the output file is not rewritten when the maze is regenerated from the menu.
-  * No MiniLibX display and no automated unit tests yet.
+  * Parsing and generator architecture could be both further improved in sub files.
+  * We have basic visualisation. We could have used MiniLibX display and animation.
 
 ### Tools used
 
