@@ -1,5 +1,5 @@
 # Configuration A-Maze-ing
-WIDTH=20
+WIDTH=50
 HEIGHT=15
 ENTRY=0,0
 EXIT=19,14
