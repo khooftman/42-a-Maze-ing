@@ -70,7 +70,7 @@ class MazeGenerator:
         self.grid: List[List[int]] = [
             [15 for _ in range(width)] for _ in range(height)]
 
-    def generate(self, perfect: bool = True) -> None:
+    def generate(self, perfect: bool) -> None:
         """Builds (or rebuilds) the maze from scratch.
 
         Args:
